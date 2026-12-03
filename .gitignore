@@ -1,4 +1,10 @@
 .venv/
+data/
+*.duckdb
 __pycache__/
-*.pyc
+export/
 .ipynb_checkpoints/
+sentinel_dbt/target/
+sentinel_dbt/logs/
+sentinel_dbt/dbt_packages/
+.user.yml
