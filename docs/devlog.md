@@ -9,3 +9,7 @@
 ## Day 3
 - cli.py accidentally got write.py's code, so `make data` exited in a second with no output and no data/raw; `head -1` on each file found it.
 - make data takes ~90 s at SF 0.2 on my laptop (Guidebook: ~8 s); make test = 7 passed in 47 s.
+
+## Day 4
+- `code` in the terminal failed with ENOENT on vscode-ipc sockets; fixed with `sudo loginctl enable-linger $USER` and `wsl --shutdown`.
+- raw_gateway_keys failed on purpose: the gateway added `amount_paise` (paise, from 1 Mar 2025 IST) next to `amt` (rupees). Accepted the key with a dated comment; a duplicate WHERE line caused a parser error on the way.

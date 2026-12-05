@@ -1,0 +1,53 @@
+version: 2
+sources:
+  - name: raw
+    description: Files the generator writes to data/raw, read in place by DuckDB. Bronze is the files themselves.
+    tables:
+      - name: leads
+        meta:
+          external_location: >-
+            read_csv('{{ env_var("SENTINEL_HOME") }}/data/raw/leads/*.csv',
+            union_by_name = true, filename = true, all_varchar = true)
+      - name: counsellor_snapshots
+        meta:
+          external_location: >-
+            read_csv('{{ env_var("SENTINEL_HOME") }}/data/raw/counsellors/*.csv', filename = true, all_varchar = true)
+      - name: teams
+        meta:
+          external_location: "read_csv('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/ref/teams.csv', all_varchar = true)"
+      - name: program_prices
+        meta:
+          external_location: "read_csv('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/ref/program_prices.csv', all_varchar = true)"
+      - name: policy_rollout
+        meta:
+          external_location: "read_csv('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/ref/policy_rollout.csv', all_varchar = true)"
+      - name: enrolments
+        meta:
+          external_location: "read_csv('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/crm/enrolments.csv', all_varchar = true)"
+      - name: discount_approvals
+        meta:
+          external_location: "read_csv('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/crm/discount_approvals.csv', all_varchar = true)"
+      - name: calls
+        meta:
+          external_location: "read_parquet('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/crm/calls.parquet')"
+      - name: gateway
+        description: One raw JSON object per row, so a new or renamed field can never be dropped silently.
+        meta:
+          external_location: >-
+            read_json_objects('{{ env_var("SENTINEL_HOME") }}/data/raw/payments/gateway_*.jsonl',
+            format = 'newline_delimited', filename = true)
+      - name: loan_disbursements
+        meta:
+          external_location: "read_csv('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/payments/loan_disbursements.csv', all_varchar = true)"
+      - name: refunds
+        meta:
+          external_location: "read_csv('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/payments/refunds.csv', all_varchar = true)"
+      - name: call_audits
+        meta:
+          external_location: "read_json('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/voice/call_audits.jsonl', format = 'newline_delimited')"
+      - name: nps_responses
+        meta:
+          external_location: "read_csv('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/voice/nps_responses.csv', all_varchar = true)"
+      - name: tickets
+        meta:
+          external_location: "read_json('{{ env_var(\"SENTINEL_HOME\") }}/data/raw/voice/tickets.jsonl', format = 'newline_delimited')"

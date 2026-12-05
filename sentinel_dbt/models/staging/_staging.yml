@@ -1,0 +1,30 @@
+version: 2
+models:
+  - name: stg_enrolments
+    columns:
+      - name: enrolment_id
+        data_tests: [unique, not_null]
+      - name: payment_plan
+        data_tests:
+          - accepted_values:
+              values: [upfront, emi, loan]
+  - name: stg_leads
+    columns:
+      - name: lead_id
+        data_tests: [unique, not_null]
+      - name: phone_10
+        data_tests: [not_null]
+  - name: stg_gateway
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+      - name: amount_inr
+        data_tests: [not_null]       # fails if a pipeline only maps the renamed field
+  - name: stg_refunds
+    columns:
+      - name: refund_id
+        data_tests: [unique, not_null]
+  - name: stg_calls
+    columns:
+      - name: call_id
+        data_tests: [unique, not_null]

@@ -1,0 +1,8 @@
+# profiles.yml
+sentinel:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('SENTINEL_HOME') }}/data/sentinel.duckdb"
+      threads: 4
