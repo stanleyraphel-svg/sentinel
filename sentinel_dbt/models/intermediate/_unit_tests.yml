@@ -1,0 +1,34 @@
+unit_tests:
+  - name: scd2_builds_one_spell_per_team
+    description: A counsellor who moves in March gets two spells; the first ends exactly when the second starts.
+    model: int_counsellor_scd2
+    given:
+      - input: ref('stg_counsellor_snapshots')
+        rows:
+          - {counsellor_id: C001, counsellor_name: Asha, team_id: T01, tenure_months: 5, snapshot_month: '2024-01-01'}
+          - {counsellor_id: C001, counsellor_name: Asha, team_id: T01, tenure_months: 6, snapshot_month: '2024-02-01'}
+          - {counsellor_id: C001, counsellor_name: Asha, team_id: T02, tenure_months: 7, snapshot_month: '2024-03-01'}
+    expect:
+      rows:
+        - {counsellor_id: C001, team_id: T01, valid_from: '2024-01-01', valid_to: '2024-03-01', is_current: false}
+        - {counsellor_id: C001, team_id: T02, valid_from: '2024-03-01', valid_to: '9999-12-31', is_current: true}
+
+  - name: second_capture_within_5_minutes_is_a_duplicate
+    description: Same enrolment, instalment and amount within 5 minutes is a duplicate; an unknown enrolment is an orphan.
+    model: int_gateway_flagged
+    given:
+      - input: ref('stg_gateway')
+        rows:
+          - {txn_id: G1, enrolment_id: E1, instalment_no: 0, paid_ts: '2025-05-01 10:00:00', amount_inr: 50000}
+          - {txn_id: G2, enrolment_id: E1, instalment_no: 0, paid_ts: '2025-05-01 10:01:30', amount_inr: 50000}
+          - {txn_id: G3, enrolment_id: E1, instalment_no: 1, paid_ts: '2025-06-01 10:00:00', amount_inr: 4000}
+          - {txn_id: G4, enrolment_id: E404, instalment_no: 0, paid_ts: '2025-05-02 11:00:00', amount_inr: 9000}
+      - input: ref('stg_enrolments')
+        rows:
+          - {enrolment_id: E1}
+    expect:
+      rows:
+        - {txn_id: G1, is_duplicate_capture: false, is_orphan: false}
+        - {txn_id: G2, is_duplicate_capture: true, is_orphan: false}
+        - {txn_id: G3, is_duplicate_capture: false, is_orphan: false}
+        - {txn_id: G4, is_duplicate_capture: false, is_orphan: true}

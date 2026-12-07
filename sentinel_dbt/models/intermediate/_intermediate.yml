@@ -1,0 +1,20 @@
+version: 2
+models:
+  - name: int_leads_deduped
+    columns:
+      - name: lead_id
+        data_tests: [unique, not_null]
+      - name: person_lead_id
+        data_tests: [not_null]
+  - name: int_counsellor_scd2
+    data_tests:
+      - unique:
+          column_name: "counsellor_id || '|' || cast(valid_from as varchar)"
+  - name: int_gateway_flagged
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+  - name: int_refunds_flagged
+    columns:
+      - name: refund_id
+        data_tests: [unique, not_null]
