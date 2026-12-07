@@ -13,3 +13,7 @@
 ## Day 4
 - `code` in the terminal failed with ENOENT on vscode-ipc sockets; fixed with `sudo loginctl enable-linger $USER` and `wsl --shutdown`.
 - raw_gateway_keys failed on purpose: the gateway added `amount_paise` (paise, from 1 Mar 2025 IST) next to `amt` (rupees). Accepted the key with a dated comment; a duplicate WHERE line caused a parser error on the way.
+
+## Day 5
+- First build ran no unit tests: _unit_tests.yml had never been created. The summary line ("22 data tests, 14 view models", no "unit tests") was the clue.
+- Narrowed the duplicate window from 5 to 1 minute on purpose: the unit test failed on G2 (90 s apart) before any data could; restored to 5 minutes.
