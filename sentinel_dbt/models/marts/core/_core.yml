@@ -1,0 +1,99 @@
+version: 2
+models:
+  - name: dim_date
+    description: One row per day, 1 Jan 2024 – 30 Jun 2026, with India's April–March fiscal year.
+    columns:
+      - name: date
+        data_tests: [unique, not_null]
+  - name: dim_team
+    columns:
+      - name: team_id
+        data_tests: [unique, not_null]
+      - name: bu
+        data_tests:
+          - accepted_values:
+              values: [BU-North, BU-South, BU-East, BU-West]
+  - name: dim_counsellor
+    description: Type-1 counsellor dimension; history lives in dim_counsellor_history.
+    columns:
+      - name: counsellor_id
+        data_tests: [unique, not_null]
+      - name: current_team_id
+        data_tests:
+          - relationships: {to: ref('dim_team'), field: team_id}
+  - name: dim_program
+    columns:
+      - name: program_id
+        data_tests: [unique, not_null]
+  - name: dim_manager_access
+    description: Row-level security map, one row per manager email and team they may see.
+    data_tests:
+      - unique:
+          column_name: "manager_email || '|' || team_id"
+
+  - name: fct_enrolment
+    description: One row per enrolment, with team and list price as of the enrolment's own date.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: enrolment_id, data_type: varchar, data_tests: [unique, not_null]}
+      - {name: enrol_ts, data_type: timestamp}
+      - {name: enrol_date, data_type: date}
+      - {name: enrol_month, data_type: date}
+      - name: counsellor_id
+        data_type: varchar
+        data_tests:
+          - relationships: {to: ref('dim_counsellor'), field: counsellor_id}
+      - name: team_id
+        data_type: varchar
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_team'), field: team_id}
+      - {name: bu, data_type: varchar}
+      - name: program_id
+        data_type: varchar
+        data_tests:
+          - relationships: {to: ref('dim_program'), field: program_id}
+      - {name: lead_source, data_type: varchar}
+      - name: payment_plan
+        data_type: varchar
+        data_tests:
+          - accepted_values: {values: [upfront, emi, loan]}
+      - {name: down_payment_pct, data_type: double}
+      - {name: list_price_inr, data_type: bigint}
+      - {name: approved_discount_pct, data_type: integer}
+      - {name: discount_pct, data_type: integer}
+      - {name: net_price_inr, data_type: bigint}
+      - {name: approved_discount_inr, data_type: bigint}
+      - {name: unapproved_discount_inr, data_type: bigint}
+      - {name: tenure_months, data_type: integer}
+      - {name: refund_date, data_type: date}
+      - {name: days_to_refund, data_type: bigint}
+      - {name: is_refund_30d, data_type: boolean}
+      - {name: is_refund_14d, data_type: boolean}
+      - {name: is_refunded, data_type: boolean}
+      - {name: is_matured_30d, data_type: boolean}
+
+  - name: fct_payment
+    description: Every gateway capture and loan disbursement, flagged, never deleted. Incremental with a 45-day lookback.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: payment_id, data_type: varchar, data_tests: [unique, not_null]}
+      - {name: enrolment_id, data_type: varchar}
+      - {name: instalment_no, data_type: integer}
+      - {name: paid_ts, data_type: timestamp}
+      - {name: amount_inr, data_type: bigint, data_tests: [not_null]}
+      - name: channel
+        data_type: varchar
+        data_tests:
+          - accepted_values: {values: [gateway, loan_partner]}
+      - {name: is_duplicate_capture, data_type: boolean}
+      - {name: is_orphan, data_type: boolean}
+      - {name: paid_date, data_type: date}
+      - {name: team_id, data_type: varchar}
+
+  - name: fct_refund
+    columns:
+      - name: refund_id
+        data_tests: [unique, not_null]
