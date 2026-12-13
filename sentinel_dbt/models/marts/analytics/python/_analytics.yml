@@ -12,3 +12,8 @@ models:
         data_tests:
           - accepted_values:
               values: [unapproved_discount, duplicate_capture, orphan_payment, duplicate_refund, late_disbursement]
+  - name: mart_counsellor_risk
+    description: M2. Counsellor risk scores, ranked, with each counsellor's current team for row-level security.
+    columns:
+      - name: counsellor_id
+        data_tests: [unique, not_null]

@@ -26,3 +26,12 @@
 - DuckDB 1.x dropped relation.fetchone(); check_idempotence uses fetchall()[0]. Rerun proved idempotent: 49,913 rows / Rs 2,241,741,064 before and after.
 - sqlfluff fix deleted dim_date's `as r (d)` as an "unused alias", but it named the column; restored with `-- noqa: AL05`. Always rebuild after auto-fixing.
 - The answer-key guard crashed on a folder named `from remote system.sql` that dbt show creates in target/; it now skips non-files and target/.
+
+## Day 8
+- M1 as dbt Python models: logic in src/sentinel/m1_leakage.py, 5-line adapters in models/marts/analytics/python. The waterfall model raises unless it closes to Rs 0.
+- Gate matched v1 exactly: exceptions 187/6/35/140/360; waterfall 276.37 -> 208.93 crore (75.60% retained). dbt show only shows 5 rows unless --limit is set.
+
+## Day 9
+- M2 counsellor risk mart. Precision@12: raw refunds 0.42, combined score 0.92, promise phrases alone 1.00.
+- Planted zero confirmed: tenure -0.96 pp/yr naively, +0.09 pp [-0.80, +0.97] within team and month.
+- VS Code notebooks failed ("could not register service worker"); a VS Code update + restart fixed it. Added the Day 8 and Day 9 notebooks.
