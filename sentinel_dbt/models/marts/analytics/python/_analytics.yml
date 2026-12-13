@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: mart_leakage_waterfall
+    description: M1. Gross list value to retained cash; the model refuses to build unless it closes to Rs 0.
+    columns:
+      - name: step
+        data_tests: [unique, not_null]
+  - name: mart_recon_exceptions
+    description: M1. Every unapproved discount, duplicate capture, orphan, duplicate refund and late disbursement.
+    columns:
+      - name: exception_type
+        data_tests:
+          - accepted_values:
+              values: [unapproved_discount, duplicate_capture, orphan_payment, duplicate_refund, late_disbursement]
