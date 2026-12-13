@@ -1,0 +1,23 @@
+version: 2
+exposures:
+  - name: sentinel_report
+    label: SENTINEL report (Power BI)
+    type: dashboard
+    maturity: high
+    url: https://app.powerbi.com/          # replace with your Prod app link on Day 20
+    description: Eight-page report on the Direct Lake model in SENTINEL-BI-Prod.
+    owner: {name: Stanley Raphel, email: you@example.com}
+    depends_on:
+      - ref('fct_enrolment')
+      - ref('fct_payment')
+      - ref('fct_refund')
+      - ref('dim_manager_access')
+      - ref('mart_funnel_monthly')
+      - ref('mart_cohort_retention')
+  - name: decision_memo
+    label: Decision memo
+    type: analysis
+    maturity: medium
+    owner: {name: Stanley Raphel, email: you@example.com}
+    depends_on:
+      - ref('fct_enrolment')

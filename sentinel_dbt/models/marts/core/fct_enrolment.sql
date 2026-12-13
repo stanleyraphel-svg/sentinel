@@ -1,6 +1,8 @@
 -- models/marts/core/fct_enrolment.sql
 with refund as (
-    select enrolment_id, min(refund_date) as refund_date
+    select
+        enrolment_id,
+        min(refund_date) as refund_date
     from {{ ref('int_refunds_flagged') }}
     where not is_duplicate_refund
     group by enrolment_id

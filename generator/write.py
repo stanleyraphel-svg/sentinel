@@ -1,12 +1,20 @@
 """Day 3: make it messy, write the raw files, seal the answer key."""
 import json
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from .entities import (MONTHS, WAVE_START, make_teams, make_counsellors, counsellor_snapshots,
-                       make_programs, policy_rollout)
-from .money import make_enrolments, make_approvals, make_money
-from .signals import make_leads, make_calls, make_audits, make_nps, make_tickets
+
+from .entities import (
+    WAVE_START,
+    counsellor_snapshots,
+    make_counsellors,
+    make_programs,
+    make_teams,
+    policy_rollout,
+)
+from .money import make_approvals, make_enrolments, make_money
+from .signals import make_audits, make_calls, make_leads, make_nps, make_tickets
 
 IST_FMT = "%d/%m/%Y %H:%M"            # how the CRM exports time: IST, day first
 DRIFT_DATE = pd.Timestamp("2025-03-01")
@@ -116,7 +124,7 @@ def build_world(sf, seed, out):
         "e1_nps_gap": -18,
         "e2_policy": {"waves": {t: WAVE_START[w] for t, w in zip(teams["team_id"], teams["_wave"]) if w},
                       "effect_pp_by_month": {"0": -1.0, "1": -2.0, "2+": -3.0}, "long_run_att_pp": -3.0},
-        "e3_discount_leak": {"enrolment_ids": sorted(leak["enrolment_id"]), "count": int(len(leak)),
+        "e3_discount_leak": {"enrolment_ids": sorted(leak["enrolment_id"]), "count": len(leak),
                              "value_inr": int((leak["list_price_inr"] * (leak["discount_pct"] - leak["_approved_pct"])
                                                // 100).sum())},
         "e4_payment_errors": {"duplicate_capture_txn_ids": sorted(dup_txn), "orphan_txn_ids": sorted(orphan_txn),

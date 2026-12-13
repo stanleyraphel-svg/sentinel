@@ -1,6 +1,7 @@
 """python -m generator.cli --sf 0.2 --seed 42 --out data"""
 import argparse
 import time
+
 from .write import build_world
 
 

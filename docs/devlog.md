@@ -17,3 +17,12 @@
 ## Day 5
 - First build ran no unit tests: _unit_tests.yml had never been created. The summary line ("22 data tests, 14 view models", no "unit tests") was the clue.
 - Narrowed the duplicate window from 5 to 1 minute on purpose: the unit test failed on G2 (90 s apart) before any data could; restored to 5 minutes.
+
+## Day 6
+- Star schema built: 6 dimensions, 6 facts, enforced contracts on fct_enrolment and fct_payment, 7 singular tests.
+- Gates: fct_enrolment = 12,000 rows (no fan-out); dim_manager_access = 24/24/24 + 6 tester rows.
+
+## Day 7
+- DuckDB 1.x dropped relation.fetchone(); check_idempotence uses fetchall()[0]. Rerun proved idempotent: 49,913 rows / Rs 2,241,741,064 before and after.
+- sqlfluff fix deleted dim_date's `as r (d)` as an "unused alias", but it named the column; restored with `-- noqa: AL05`. Always rebuild after auto-fixing.
+- The answer-key guard crashed on a folder named `from remote system.sql` that dbt show creates in target/; it now skips non-files and target/.

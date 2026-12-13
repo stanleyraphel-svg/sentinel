@@ -1,4 +1,5 @@
 {
-  "python.defaultInterpreterPath": ".venv/bin/python",
-  "jupyter.notebookFileRoot": "${workspaceFolder}"
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "jupyter.notebookFileRoot": "${workspaceFolder}",
+  "files.insertFinalNewline": true
 }

@@ -1,15 +1,22 @@
 -- models/intermediate/int_counsellor_scd2.sql: one row per team spell, half-open [valid_from, valid_to)
 with flagged as (
     select
-        *,
-        team_id is distinct from lag(team_id) over (partition by counsellor_id order by snapshot_month) as is_change
+        counsellor_id,
+        counsellor_name,
+        team_id,
+        snapshot_month,
+        lag(team_id) over (partition by counsellor_id order by snapshot_month) as prev_team_id
     from {{ ref('stg_counsellor_snapshots') }}
 ),
 
 spells as (
-    select counsellor_id, counsellor_name, team_id, snapshot_month as valid_from
+    select
+        counsellor_id,
+        counsellor_name,
+        team_id,
+        snapshot_month as valid_from
     from flagged
-    where is_change
+    where prev_team_id is null or team_id <> prev_team_id
 )
 
 select

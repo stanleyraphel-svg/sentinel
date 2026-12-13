@@ -1,0 +1,14 @@
+[sqlfluff]
+dialect = duckdb
+templater = jinja
+max_line_length = 120
+# AL03 off: later UNION ALL branches don't need aliases; the first branch names the columns
+exclude_rules = ambiguous.column_count, structure.column_order, aliasing.expression
+ignore = parsing, templating
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = sentinel_dbt/macros
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower

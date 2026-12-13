@@ -1,7 +1,8 @@
 """Day 2: enrolments and every rupee that moves. All money is integer rupees."""
 import numpy as np
 import pandas as pd
-from .entities import MONTHS, HORIZON, WAVE_START, team_at
+
+from .entities import HORIZON, MONTHS, WAVE_START, team_at
 
 MONTH_END_WEIGHT = 2.69          # effect 7a: last 5 days of a month carry ~35% of enrolments
 SOURCES = ["organic", "paid_search", "paid_social", "referral", "webinar"]

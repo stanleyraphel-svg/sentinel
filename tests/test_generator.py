@@ -1,7 +1,12 @@
 """Day 3 gate: the generator is fast, deterministic, and never leaks hidden truth."""
-import glob, hashlib, time
+import glob
+import hashlib
+import pathlib
+import time
+
 import pandas as pd
 import pytest
+
 from generator.write import build_world
 
 
@@ -16,7 +21,7 @@ def world(tmp_path_factory):
 def digest(folder):
     h = hashlib.sha256()
     for f in sorted(glob.glob(f"{folder}/raw/**/*.*", recursive=True)):
-        h.update(open(f, "rb").read())
+        h.update(pathlib.Path(f).read_bytes())
     return h.hexdigest()
 
 
@@ -58,4 +63,7 @@ def test_answer_key_matches_design(world):
 def test_analysis_code_never_reads_the_answer_key():
     for pattern in ["src/**/*.py", "scripts/**/*.py", "sentinel_dbt/**/*.py", "sentinel_dbt/**/*.sql"]:
         for f in glob.glob(pattern, recursive=True):
-            assert "ground_truth" not in open(f).read(), f
+            p = pathlib.Path(f)
+            if not p.is_file() or "target" in p.parts or "dbt_packages" in p.parts:
+                continue                       # skip folders and dbt's generated output
+            assert "ground_truth" not in p.read_text(), f

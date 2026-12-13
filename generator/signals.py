@@ -1,7 +1,8 @@
 """Day 3: the CRM and the voice of the learner (leads, calls, QA audits, NPS, tickets)."""
 import numpy as np
 import pandas as pd
-from .entities import MONTHS, HORIZON, FIRST, LAST
+
+from .entities import FIRST, HORIZON, LAST
 from .money import SOURCES
 
 NEUTRAL = ["Let me explain the curriculum structure.", "The program runs 11 months with weekend live classes.",

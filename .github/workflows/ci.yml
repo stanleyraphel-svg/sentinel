@@ -1,0 +1,71 @@
+name: ci
+on: [push, pull_request]
+
+env:
+  SENTINEL_HOME: ${{ github.workspace }}
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: make lint
+
+  build-test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Smoke world, dbt build and every test
+        run: make data SF=0.01 && make build && make test
+      - name: An incremental rerun changes nothing
+        run: make idempotence
+      - name: dbt docs
+        run: make docs
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: sentinel_dbt/target}
+
+  # validate:            # uncomment on Day 13
+  #   needs: build-test
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-python@v5
+  #       with: {python-version: "3.12", cache: pip}
+  #     - run: pip install -r requirements.txt
+  #     - name: Methods validation at SF 1
+  #       run: make data SF=1 && make build && make analytics && make validate
+
+  # bpa:                 # uncomment on Day 20
+  #   needs: lint
+  #   runs-on: windows-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Best Practice Analyzer on the semantic model
+  #       if: hashFiles('fabric/bi/**/definition/model.tmdl') != ''
+  #       shell: pwsh
+  #       env:
+  #         TE_URL: ${{ vars.TE_PORTABLE_URL }}
+  #       run: |
+  #         Invoke-WebRequest -Uri $env:TE_URL -OutFile te.zip
+  #         Expand-Archive te.zip -DestinationPath te
+  #         $model = (Get-ChildItem fabric/bi -Recurse -Directory -Filter definition | Select-Object -First 1).FullName
+  #         $p = Start-Process te/TabularEditor.exe -ArgumentList "`"$model`" -A bpa/rules.json -G" -Wait -PassThru -NoNewWindow
+  #         exit $p.ExitCode
+
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: build-test
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
