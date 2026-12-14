@@ -103,4 +103,4 @@ def plot_event_study(es, path="assets/m3_event_study.png"):
     ax.set_title("Flat before go-live, growing after it")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
-    return path
+    return path  
