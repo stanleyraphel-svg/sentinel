@@ -35,3 +35,7 @@
 - M2 counsellor risk mart. Precision@12: raw refunds 0.42, combined score 0.92, promise phrases alone 1.00.
 - Planted zero confirmed: tenure -0.96 pp/yr naively, +0.09 pp [-0.80, +0.97] within team and month.
 - VS Code notebooks failed ("could not register service worker"); a VS Code update + restart fixed it. Added the Day 8 and Day 9 notebooks.
+
+## Day 10
+- Switched to SF 1 for good (5.15M rows); every number from here on is at full scale.
+- M3 policy marts: naive -1.34, TWFE -2.02 [-3.13, -0.91], group-time ATT -2.69 [-4.62, -0.81], pre-trend placebo -0.31 [-1.29, +0.67]. The planted truth (-3.0) is inside the ATT interval and the placebo contains 0.

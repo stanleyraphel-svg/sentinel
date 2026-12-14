@@ -17,3 +17,13 @@ models:
     columns:
       - name: counsellor_id
         data_tests: [unique, not_null]
+  - name: mart_policy_event_study
+    description: M3. Effect of the new sales script by month relative to go-live, with 95% intervals.
+    columns:
+      - name: event_month
+        data_tests: [not_null]
+  - name: mart_policy_summary
+    description: M3. Four estimates of the sales script's effect side by side, as the report shows them.
+    columns:
+      - name: method
+        data_tests: [unique, not_null]
