@@ -27,3 +27,18 @@ models:
     columns:
       - name: method
         data_tests: [unique, not_null]
+  - name: mart_revenue_at_risk
+    description: M4. Expected rupees each active EMI learner won't pay.
+    columns:
+      - name: enrolment_id
+        data_tests: [unique, not_null]
+  - name: mart_voc_themes
+    description: M5. Detractor comment themes, split by flagged vs other counsellors.
+    columns:
+      - name: component
+        data_tests: [not_null]
+  - name: mart_nps_drivers
+    description: M5. Relative weight of each rating in explaining NPS.
+    columns:
+      - name: driver
+        data_tests: [unique, not_null]
