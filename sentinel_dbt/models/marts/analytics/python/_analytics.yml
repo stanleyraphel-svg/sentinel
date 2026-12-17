@@ -42,3 +42,13 @@ models:
     columns:
       - name: driver
         data_tests: [unique, not_null]
+  - name: mart_collections_weekly
+    description: M6. Collections per week, in lakh.
+    columns:
+      - name: week_ending
+        data_tests: [unique, not_null]
+  - name: mart_collections_forecast
+    description: M6. Actuals and the 13-week forecast with its 80% band, in one table for one chart.
+    columns:
+      - name: week_ending
+        data_tests: [not_null]

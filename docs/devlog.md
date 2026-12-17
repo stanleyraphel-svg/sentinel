@@ -41,5 +41,8 @@
 - M3 policy marts: naive -1.34, TWFE -2.02 [-3.13, -0.91], group-time ATT -2.69 [-4.62, -0.81], pre-trend placebo -0.31 [-1.29, +0.67]. The planted truth (-3.0) is inside the ATT interval and the placebo contains 0.
 
 ## Day 11
-- M4: Cox hazard ratios paid_social 1.68 [1.55, 1.81], down payment >= 30% 0.48 [0.44, 0.53] (planted 1.6 and 0.5). Revenue at risk: Rs 5.44 crore.
+- M4: Cox hazard ratios paid_social 1.68 [1.55, 1.81], down payment >= 30% 0.48 [0.44, 0.53] (planted 1.6 and 0.5). Revenue at risk: Rs  crore.
 - M5: NMF with k=16 then merged by hand; placement-promise complaints 7x more common among the flagged counsellors' learners. Career services is the top NPS driver.
+
+## Day 12
+- M6 forecast marts: backtest over 12 rolling origins, MASE 0.62 vs seasonal naive 1.86; 80% band covered 76% of actual weeks. Fitting on log collections is what made the band honest.
