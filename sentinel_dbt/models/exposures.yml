@@ -14,6 +14,16 @@ exposures:
       - ref('dim_manager_access')
       - ref('mart_funnel_monthly')
       - ref('mart_cohort_retention')
+      - ref('mart_leakage_waterfall')
+      - ref('mart_recon_exceptions')
+      - ref('mart_counsellor_risk')
+      - ref('mart_review_queue')
+      - ref('mart_policy_event_study')
+      - ref('mart_policy_summary')
+      - ref('mart_revenue_at_risk')
+      - ref('mart_voc_themes')
+      - ref('mart_nps_drivers')
+      - ref('mart_collections_forecast')
   - name: decision_memo
     label: Decision memo
     type: analysis

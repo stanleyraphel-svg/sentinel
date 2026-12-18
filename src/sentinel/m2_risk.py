@@ -1,6 +1,10 @@
 """M2: which counsellors are mis-selling, and which new enrolments are at risk."""
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.metrics import average_precision_score, brier_score_loss
 
 from .stats import ols_cluster
 
@@ -82,3 +86,53 @@ def plot_funnel(r, path="assets/m2_funnel.png", top=12):
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     return path
+
+
+# ---------- M2b: score every new enrolment on day 0 ----------
+TRAIN_END, TEST_START, TEST_END = "2025-10-01", "2026-01-01", "2026-06-01"
+
+
+def day0_features(enr, counsellor_stats):
+    """Only facts known at the moment of enrolment. Counsellor stats come from the PAST only."""
+    X = pd.DataFrame({
+        "down_payment_pct": enr["down_payment_pct"],
+        "discount_pct": enr["discount_pct"],
+        "over_approved": (enr["unapproved_discount_inr"] > 0).astype(int),
+        "list_price_k": enr["list_price_inr"] / 1000,
+        "month_end": (enr["enrol_ts"].dt.day > enr["enrol_ts"].dt.days_in_month - 3).astype(int),
+    }, index=enr.index)
+    X = X.join(pd.get_dummies(enr[["payment_plan", "lead_source"]], dtype=int))
+    cs = enr[["counsellor_id"]].join(counsellor_stats, on="counsellor_id")
+    X["cns_refund14_eb"] = cs["refund14_eb"].to_numpy()
+    X["cns_promise_eb"] = cs["promise_eb"].to_numpy()
+    return X
+
+
+def train_refund_model(enr, audits, nps):
+    past = enr[enr["enrol_ts"] < TRAIN_END]
+    stats_past = counsellor_risk(past, audits[audits["audited_at"] < TRAIN_END],
+                                 nps[pd.to_datetime(nps["responded_at"]) < TRAIN_END])
+    test = enr[(enr["enrol_ts"] >= TEST_START) & (enr["enrol_ts"] < TEST_END)]
+    Xtr, ytr = day0_features(past, stats_past), past["is_refund_30d"].astype(int)
+    Xte = day0_features(test, stats_past).reindex(columns=Xtr.columns, fill_value=0)
+    yte = test["is_refund_30d"].astype(int)
+    base = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, max_leaf_nodes=15,
+                                          l2_regularization=1.0, random_state=0)
+    model = CalibratedClassifierCV(base, method="isotonic", cv=3).fit(Xtr, ytr)
+    p = model.predict_proba(Xte)[:, 1]
+    imp = permutation_importance(model, Xte, yte, scoring="average_precision", n_repeats=5, random_state=0)
+    report = {"base_rate": yte.mean(), "pr_auc": average_precision_score(yte, p),
+              "brier": brier_score_loss(yte, p),
+              "calibration": pd.DataFrame({"p": p, "y": yte.to_numpy()}).groupby(pd.qcut(p, 5, duplicates="drop"),
+                                                                                observed=True).mean(),
+              "importance": pd.Series(imp.importances_mean, Xte.columns).sort_values(ascending=False)}
+    return model, test.assign(p_refund=p), report
+
+
+def review_queue(scored, review_cost=1500, save_rate=0.10):
+    """Call back an enrolment only when the expected rupees saved beat the cost of the call."""
+    exposure = scored["net_price_inr"] * np.where(scored["payment_plan"] == "emi",
+                                                  scored["down_payment_pct"] + (1 - scored["down_payment_pct"]) / 12, 1.0)
+    ev = scored["p_refund"] * exposure * save_rate - review_cost
+    return scored.assign(expected_value_inr=ev.round()).query("expected_value_inr > 0").sort_values(
+        "expected_value_inr", ascending=False)

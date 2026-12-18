@@ -52,3 +52,8 @@ models:
     columns:
       - name: week_ending
         data_tests: [not_null]
+  - name: mart_review_queue
+    description: M2b. Test-period enrolments worth a QA call-back, ranked by expected rupees saved.
+    columns:
+      - name: enrolment_id
+        data_tests: [unique, not_null]

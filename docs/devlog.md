@@ -46,3 +46,7 @@
 
 ## Day 12
 - M6 forecast marts: backtest over 12 rolling origins, MASE 0.62 vs seasonal naive 1.86; 80% band covered 76% of actual weeks. Fitting on log collections is what made the band honest.
+
+## Day 13
+- Validation suite: tests/test_planted.py, 9 tests, one per planted effect plus the waterfall identity; the only file that reads the answer key. make validate = 9 passed at SF 1.
+- M2b refund-risk model + mart_review_queue (call back only when expected rupees saved > Rs 1,500 call cost; 10% save rate is an assumption). CI validate job switched on at SF 1.
