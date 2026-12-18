@@ -11,7 +11,7 @@ data:
 build:                       # every SQL model and test, rebuilt from scratch
 	dbt build $(DBT_ARGS) --full-refresh --exclude tag:python
 analytics:                   # the M1-M6 Python models and their tests
-	dbt build $(DBT_ARGS) --select tag:python
+	dbt build $(DBT_ARGS) --select tag:python --threads 1
 idempotence:
 	$(PY) scripts/check_idempotence.py
 test:
