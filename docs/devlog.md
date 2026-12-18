@@ -50,3 +50,8 @@
 ## Day 13
 - Validation suite: tests/test_planted.py, 9 tests, one per planted effect plus the waterfall identity; the only file that reads the answer key. make validate = 9 passed at SF 1.
 - M2b refund-risk model + mart_review_queue (call back only when expected rupees saved > Rs 1,500 call cost; 10% save rate is an assumption). CI validate job switched on at SF 1.
+
+## Day 14
+- SQL casebook: 10 interview-style queries in sentinel_dbt/analyses/ (windows, QUALIFY, gaps and islands, quantiles, Pareto, fiscal-year running total), compiled and run in 06_sql_casebook.ipynb. Q06: 16 of 24 programs make up 80% of leakage, all PG Diplomas and Advanced Certificates, so leakage follows ticket size, not program.
+- metrics/metrics.yml: 22 business metrics, each defined once; make dictionary writes docs/metric_dictionary.md and tests/test_metrics.py checks every entry is complete (make test = 10 passed).
+- Decision memo first draft (docs/decision_memo.md) from SF 1 marts. At SF 1, M2 flags all 12 planted counsellors (precision 1.00); tenure within team and month is -0.38 pp [-0.82, +0.07], so the interval still contains 0.
